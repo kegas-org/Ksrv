@@ -76,9 +76,6 @@ func (r *Router) adminGrantUpgradedStarGift(ctx context.Context, senderID int64,
 	if !found || preview.UpgradeStars < 0 {
 		return fmt.Errorf("gift %d has no published collectible upgrade", gift.ID)
 	}
-	if preview.Issued >= preview.SupplyTotal {
-		return fmt.Errorf("gift %d collectible supply is exhausted", gift.ID)
-	}
 	granter, ok := r.deps.Gifts.(adminUniqueStarGiftGranter)
 	if !ok {
 		return fmt.Errorf("atomic collectible grant is not configured")

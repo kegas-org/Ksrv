@@ -113,9 +113,13 @@ FROM star_gift_catalog WHERE gift_id=$1 FOR UPDATE`, req.GiftID).Scan(&revisionI
 			if err != nil {
 				return err
 			}
-			if revision.Issued >= revision.SupplyTotal {
-				return domain.ErrStarGiftCollectibleSoldOut
+			// Admin grants do not consume market supply: add one slot first, then
+			// issue it, so (supply_total - issued) stays the same. Both updates
+			// are in this transaction and roll back together.
+			if _, err := tx.Exec(ctx, `UPDATE star_gift_collectible_revisions SET supply_total=supply_total+1 WHERE id=$1`, revision.ID); err != nil {
+				return fmt.Errorf("extend admin collectible supply: %w", err)
 			}
+			revision.SupplyTotal++
 			modelID, err := resolveCollectibleAttribute(ctx, tx, "star_gift_collectible_models", revision.ID, req.ModelAttributeID)
 			if err != nil {
 				return err

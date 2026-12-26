@@ -515,9 +515,6 @@ func (s *Service) GiveStarGift(ctx context.Context, req GiveStarGiftRequest) (Co
 			if !ok || preview.UpgradeStars < 0 {
 				return CommandResult{}, fmt.Errorf("gift %d has no published collectible upgrade", req.GiftID)
 			}
-			if preview.Issued >= preview.SupplyTotal {
-				return CommandResult{}, fmt.Errorf("gift %d collectible supply is exhausted", req.GiftID)
-			}
 			if req.ModelAttributeID > 0 && !collectibleAttrPresent(preview.Models, req.ModelAttributeID) {
 				return CommandResult{}, fmt.Errorf("model attribute %d is not part of gift %d", req.ModelAttributeID, req.GiftID)
 			}
@@ -550,6 +547,7 @@ func (s *Service) GiveStarGift(ctx context.Context, req GiveStarGiftRequest) (Co
 			Message:             req.Message,
 			Upgrade:             req.Upgrade,
 			CommandKey:          "admin-gift:" + req.CommandID,
+			Date:                int(s.now().Unix()),
 			ModelAttributeID:    req.ModelAttributeID,
 			PatternAttributeID:  req.PatternAttributeID,
 			BackdropAttributeID: req.BackdropAttributeID,
